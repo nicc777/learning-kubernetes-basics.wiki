@@ -1,9 +1,9 @@
 Quick Links
 
-[Kubernetes](#)
+[Kubernetes](https://kubernetes.io)
 
-[Setting up Minikube](#)
+[Setting up Minikube](https://kubernetes.io/docs/setup/learning-environment/minikube/)
 
-[Cloud Native Principles](#)
+[Cloud Native Principles](https://docs.microsoft.com/en-us/dotnet/architecture/cloud-native/definition)
 
-[Cloud Native Trail Map](#)
+[Cloud Native Trail Map](https://github.com/cncf/landscape)
