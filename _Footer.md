@@ -1,1 +1,1 @@
-[Wiki Home](https://github.com/nicc777/learning-kubernetes-basics/wiki) | [Work Guide Start](work-guide/00-index.md)
+[Wiki Home](https://github.com/nicc777/learning-kubernetes-basics/wiki) | [Work Guide Start](00-index)
