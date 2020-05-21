@@ -1,6 +1,6 @@
 **_Site Links_**
 
-[Work Guide Start](work-guide/00-index.md)
+[Work Guide Start](00-index)
 
 **_Quick Links_**
 
