@@ -1,4 +1,8 @@
-Quick Links
+**_Site Links_**
+
+[Work Guide Start](work-guide/00-index.md)
+
+**_Quick Links_**
 
 [Kubernetes](https://kubernetes.io)
 
