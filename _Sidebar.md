@@ -4,6 +4,20 @@
 
 [Work Guide Start](WorkGuideStart)
 
+**_Scenarios (in order)_**
+
+[100001](scenario-100001)
+
+[200001](scenario-200001)
+
+[200050](scenario-200050)
+
+[200100](scenario-200100)
+
+[300001](scenario-300001)
+
+[200150](scenario-200150) In-Progress
+
 **_Quick Links_**
 
 [Kubernetes](https://kubernetes.io)
