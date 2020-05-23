@@ -6,7 +6,8 @@
   - [3.2. Manually investigating behaviour - Application Starting with Intermittent Database Connectivity Working](#32-manually-investigating-behaviour---application-starting-with-intermittent-database-connectivity-working)
   - [3.3. Setting up a test under load - Introducing `locust`](#33-setting-up-a-test-under-load---introducing-locust)
   - [3.4. Conclusion from findings in the initial tests](#34-conclusion-from-findings-in-the-initial-tests)
-  - [3.4 Introduce the circuit breaker](#34-introduce-the-circuit-breaker)
+  - [3.4. Introduce the circuit breaker](#34-introduce-the-circuit-breaker)
+  - [3.5. Updating the build pipeline](#35-updating-the-build-pipeline)
 - [4. Scenario Discussion](#4-scenario-discussion)
   - [4.1 Trail-Map Progress](#41-trail-map-progress)
   - [4.2 Cloud-Native Principles Progress](#42-cloud-native-principles-progress)
@@ -586,27 +587,90 @@ At this point we can clean-up our experiment and checkout version 0.0.3 of the c
 
 __Important__: Keep in mind that up to now we have not built version 0.0.3.
 
-## 3.4 Introduce the circuit breaker
+## 3.4. Introduce the circuit breaker
 
-TODO
+This discussion will focus on the [`appsrc-0.0.3` branch](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.3) with the completed refactoring.
+
+In this implementation, I decided to use an [existing `circuitbreaker`](https://github.com/fabfuel/circuitbreaker) project.
+
+The most important part (or trick) for how this is implemented is to ensure the circuit breaker triggers on the correct events.
+
+| Event                                        | Trigger Circuit Breaker |
+|----------------------------------------------|-------------------------|
+| Connectivity Issue with the Database         | Yes                     |
+| SQL Statement error                          | No                      |
+
+It could be easy to miss this subtle difference in the implementation and to illustrate the point I included to test functions with unit tests to test each scenario.
+
+The test functions can be located in the file `app-src/cool_app/persistence/__init__.py` and are called `db_test_without_try_block()` and `db_test_with_try_block()` respectively. The latter is the correct implementation.
+
+The unit tests are in the file `app-src/tests/test_persistence.py` in the class `TestCircuitBreaker`.
+
+The test time is now increases as we need to wait for the various circuit breaker triggers, but since we aim to mostly run automated builds this should not be a great concern. If this really bothers you, there are options you can use to limit the timeout period or you can even opt to completely bypass these tests in the normal pipeline, although I wouldn't recommend going that far perhaps.
+
+It must also be noted that in this refactoring exercise, all database logic were taken out of the domain object classes (`Note`, `Notes` and `User`) and placed together in the `app-src/cool_app/persistence/__init__.py` file with all the other database related functionality.
+
+The advantage of this is that when the back-end database technology fundamentally change, or we maybe switch to a different ORM implementation, we really only change one file and the rest of the application remains the same.
+
+## 3.5. Updating the build pipeline
+
+In Jenkins, you can now use the new application source branch. In addition to the source branch changes, I have also updated the parameter configs for all builds in order to make it much more parameter driven. The new parameters are as follow:
+
+| Build Name                          | Parameter Name                     | Default Value                                             |
+|-------------------------------------|------------------------------------|-----------------------------------------------------------|
+| `coolapp-base-docker-image-build`   | `DOCKER_REGISTRY_HOST`             | `192.168.0.160`                                           |
+| `coolapp-base-docker-image-build`   | `DOCKER_REGISTRY_PORT`             | `5000`                                                    |
+| `coolapp-base-docker-image-build`   | `DOCKERFILE_BASE_REGISTRY_FILE`    | `/tmp/docker_base_registry_entry`                         |
+| `coolapp-base-docker-image-build`   | `DOCKERFILE_BASE_CHECKSUM_FILE`    | `docker_base_checksum`                                    |
+| `coolapp-coverage`                  | `COVERAGE_MINIMUM`                 | `65`                                                      |
+| `coolapp-coverage`                  | `COVERAGE_TEST_DB_HOST`            | `jenkins-coolapp-db`                                      |
+| `coolapp-coverage`                  | `COVERAGE_TEST_DB_PORT`            | `5432`                                                    |
+| `coolapp-coverage`                  | `COVERAGE_TEST_DB_USER`            | `postgres`                                                |
+| `coolapp-coverage`                  | `COVERAGE_TEST_DB_PASS`            | `mysecretpassword`                                        |
+| `coolapp-coverage`                  | `COVERAGE_TEST_DB_NAME`            | `coolapp`                                                 |
+| `coolapp-coverage`                  | `COVERAGE_CHECK_FILE`              | `/tmp/coverage_passed`                                    |
+| `coolapp-src-build`                 | `SRC_EXPECTED_FILE`                | `dist/cool_app-0.0.3.tar.gz`                              |
+| `coolapp-src-build`                 | `SRC_OLD_CHECKSUM_FILE`            | `checksum_dist`                                           |
+| `coolapp-src-build`                 | `SRC_BUILD_FLAG_FILE`              | `/tmp/coolapp-src-build`                                  |
+| `coolapp-service-image-build`       | `DOCKER_COOLAPP_BASE_CHANGED_FILE` | `/tmp/coolapp-base-docker-image-build`                    |
+| `coolapp-service-image-build`       | `SRC_BUILD_FLAG_FILE`              | `/tmp/coolapp-src-build`                                  |
+| `coolapp-service-image-build`       | `COVERAGE_CHECK_FILE`              | `/tmp/coverage_passed`                                    |
+| `coolapp-service-image-build`       | `DOCKER_REGISTRY_HOST`             | `192.168.0.160`                                           |
+| `coolapp-service-image-build`       | `DOCKER_REGISTRY_PORT`             | `5000`                                                    |
+| `coolapp-service-image-build`       | `DOCKERFILE_BASE_REGISTRY_FILE`    | `/tmp/docker_base_registry_entry`                         |
+| `coolapp-service-image-build`       | `LATEST_APP_IMAGE_URL_FILE`        | `/tmp/docker_app_registry_entry`                          |
+| `coolapp-pipeline` (the pipeline)   | `DOCKER_REGISTRY_HOST`             | `192.168.0.160`                                           |
+| `coolapp-pipeline` (the pipeline)   | `DOCKER_REGISTRY_PORT`             | `5000`                                                    |
+| `coolapp-pipeline` (the pipeline)   | `DOCKERFILE_BASE_REGISTRY_FILE`    | `/tmp/docker_base_registry_entry`                         |
+| `coolapp-pipeline` (the pipeline)   | `DOCKERFILE_BASE_CHECKSUM_FILE`    | `docker_base_checksum`                                    |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_MINIMUM`                 | `65`                                                      |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_TEST_DB_HOST`            | `jenkins-coolapp-db`                                      |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_TEST_DB_PORT`            | `5432`                                                    |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_TEST_DB_USER`            | `postgres`                                                |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_TEST_DB_PASS`            | `mysecretpassword`                                        |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_TEST_DB_NAME`            | `coolapp`                                                 |
+| `coolapp-pipeline` (the pipeline)   | `COVERAGE_CHECK_FILE`              | `/tmp/coverage_passed`                                    |
+| `coolapp-pipeline` (the pipeline)   | `SRC_EXPECTED_FILE`                | `dist/cool_app-0.0.3.tar.gz`                              |
+| `coolapp-pipeline` (the pipeline)   | `SRC_OLD_CHECKSUM_FILE`            | `checksum_dist`                                           |
+| `coolapp-pipeline` (the pipeline)   | `SRC_BUILD_FLAG_FILE`              | `/tmp/coolapp-src-build`                                  |
+| `coolapp-pipeline` (the pipeline)   | `DOCKER_COOAPP_BASE_CHANGED_FILE`  | `/tmp/coolapp-base-docker-image-build`                    |
+| `coolapp-pipeline` (the pipeline)   | `LATEST_APP_IMAGE_URL_FILE`        | `/tmp/docker_app_registry_entry`                          |
+
+__Note__: In the spirit of continuos improvement, we are also bumping the code coverage to a minimum of 65%.
+
+__Important__: All the changes is available in the `jenkins-0.0.3` branch.
 
 # 4. Scenario Discussion
 
-Referring to version 0.0.2 of the source code, you may notice that the database calls required for each object is embedded in the classes for `User Profiles` and `Notes`. An example can be seen in the [`notes` module](https://github.com/nicc777/learning-kubernetes-basics/blob/appsrc-0.0.2/app-src/cool_app/persistence/notes.py).
-
-We already have a number of unit tests to test the positive cases of the various operations. The unit tests will be adapted to cater for testing cases where the database is unavailable. The tests will also test scenarios where connectivity is unavailable for a certain time. These tests will form the bases for testing our `Circuit Breaker`.
-
-The refactoring exercise will move the database calls out of the `User Profiles` and `Notes` classes and into dedicated database related functions. We will thereby rid the user profile and note objects from any back-end logic.
+This conclude the refactoring exercise. This is certainly not the last.
 
 ## 4.1 Trail-Map Progress
 
-TODO
-
 | Category                               | Technologies & Patterns Used | Progress and other notes |
 |----------------------------------------|------------------------------|--------------------------|
-| Containers (Docker)                    | n/a                          | not started yet          |
-| CI/CD                                  | n/a                          | not started yet          |
-| Orchestration & Application Definition | n/a                          | not started yet          |
+| Containers (Docker)                    | Docker                       | Current application and database have been containerized |
+| CI/CD                                  | Jenkins                      | The application code base has been refactored and the build pipelines updated. The overall result should now be ready to survive a automated deployment pipeline. |
+| Orchestration & Application Definition | Minikube, `kubectl`          | We have created a Kubernetes cluster in a lab environment using Minikube. All infrastructure and applications were manually deployed using the `kubectl` command. |
 | Observability and Analysis             | n/a                          | not started yet          |
 | Service Proxy, Discovery & Mesh        | n/a                          | not started yet          |
 | Networking, Policy & Security          | n/a                          | not started yet          |
@@ -617,25 +681,23 @@ TODO
 
 ## 4.2 Cloud-Native Principles Progress
 
-TODO
-
 | Factor                        | Progress and Discussion |
 |-------------------------------|-------------------------|
-| Code Base                     | No progress yet         |
-| Dependencies                  | No progress yet         |
-| Configurations                | No progress yet         |
-| Backing Services              | No progress yet         |
-| Build, Release, Run           | No progress yet         |
-| Processes                     | No progress yet         |
-| Port Binding                  | No progress yet         |
-| Concurrency                   | No progress yet         |
-| Disposability                 | No progress yet         |
-| Dev/Prod Parity               | No progress yet         |
-| Logging                       | No progress yet         |
+| Code Base                     | Source code is tracked in Git. Each version will have it's own branch. Each version can be independently built and deployed. |
+| Dependencies                  | As part of the containerization effort, all dependencies are defined in the base and main application Docker files. There is still potential for finding a more lightweight base image to start with. The approach takes was to use the base Docker configuration to install all required software and dependencies. This image is typically build once as it will take the most time to build. The application Docker image is essentially just an installation of the latest Python application package and the build is relatively quick and is perfectly geared to be done many times. |
+| Configurations                | Configuration is now done entirely through environment variable defined in the Docker configuration files. Configuration parameters can be set when launching the application. The same principle have been applied to the `CI` pipeline. |
+| Backing Services              | The database server has also been containerized. The application is simple enough to not rely too much on database versions and therefore almost any version of PostgreSQL can be used. Changing from PostgreSQL to something else is relatively easy as long as that something else is supported by [SQLAlchemy](https://www.sqlalchemy.org) and only minor code changes will then be required. If this will happen often (which it shouldn't), more configuration options and a more dynamic dependency system can be considered. |
+| Build, Release, Run           | The `CI` portion of the `CI/CD` pipeline have been implemented with a Jenkins build that will produce an application Docker image on the `Server`. The image is pushed to a Docker registry. |
+| Processes                     | No active effort have been made to ensure the application is truly stateless. Future testing will prove this and the application will be adjusted accordingly. At the moment the application should be able to run with multiple instances. |
+| Port Binding                  | Port binding is now managed in the Kubernetes configurations. We have split configuration files into `Persisted Volumes`, `Deployments` and `Services` - each in their own file. The port binding portion is defined in both the `Deployments` and `Services` files. |
+| Concurrency                   | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Disposability                 | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Dev/Prod Parity               | We have started the introduction of `Namespaces` which will help us separate development and production environments. For the moment we are still deploying everything in our lab environment running `Minikube`. |
+| Logging                       | Logs are now logged to a file as well as `STDOUT`, and can be accessed via the Kubernetes API. No log events are published yet and more work remain. |
 | Admin Processes               | No progress yet         |
-| API First                     | No progress yet         |
+| API First                     | Through the use of [connexion](https://github.com/zalando/connexion) the application have been implemented with an API first principle from the start. This is considered DONE. |
 | Telemetry                     | No progress yet         |
-| Authentication/ Authorization | No progress yet         |
+| Authentication/ Authorization | No progress yet. The application currently completely trusts the Application Server and relies on external configuration to prevent other unauthorized services connecting to it. |
 
 # 5. References
 
