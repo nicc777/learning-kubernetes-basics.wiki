@@ -32,7 +32,7 @@ The trail map I will use is included below and was copied from the [Cloud-Native
 
 ## 1.1 Trail Map
 
-([click on the map for a larger version](artwork/cncf_trailmap_latest.png))
+([click on the map for a larger version]([artwork/cncf_trailmap_latest.png](https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png)))
 
 <center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png" alt="Trail Map" height="350" width="406"></a></center>
 
@@ -214,7 +214,7 @@ The following table links all the various branches together.
 | [200100](scenario-200100) | [appsrc-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src)<br />[jenkins-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.2) |
 | [300001](scenario-300001) | [`kube-ops`](https://github.com/nicc777/learning-kubernetes-basics/tree/kube-ops) |
 | [200150](scenario-200150) | [appsrc-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src) <br /> [jenkins-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.3) |
-| [200200](#) ||
+| [200200](scenario-200200) ||
 
 ## 5.2. General Branch Quick Reference, Excluding Scenario Branches
 
