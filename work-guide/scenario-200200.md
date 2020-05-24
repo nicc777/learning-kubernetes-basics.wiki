@@ -160,7 +160,7 @@ In the Argo web UI, you will need to wait until you observe all resources have b
 
 ([click on the map for a larger version](https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-01.png))
 
-<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-01.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-01.png" alt="Trail Map" height="350" width="172"></a></center>
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-01.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-01.png" alt="Trail Map" width="350" height="172"></a></center>
 
 After everything is stable, proceed to apply the application configurations:
 
@@ -173,7 +173,7 @@ In the web browser you should now see the following:
 
 ([click on the map for a larger version](https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png))
 
-<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png" alt="Trail Map" height="350" width="169"></a></center>
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png" alt="Trail Map" width="350" height="169"></a></center>
 
 # 4. Scenario Discussion
 
