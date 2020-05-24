@@ -175,19 +175,116 @@ In the web browser you should now see the following:
 
 <center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/argo-02.png" alt="Trail Map" width="350" height="169"></a></center>
 
+From the command line you can check the following:
+
+```bash
+$ kubectl get all -n coolapp-dev
+
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/coolapp-6d9bdd8c96-ktddh            1/1     Running   0          37m
+pod/coolapp-database-768954fdc4-vxh4q   1/1     Running   0          37m
+
+NAME                       TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+service/coolapp-app        NodePort   10.102.144.27    <none>        8080:31334/TCP   37m
+service/coolapp-database   NodePort   10.100.163.110   <none>        5432:30173/TCP   37m
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/coolapp            1/1     1            1           37m
+deployment.apps/coolapp-database   1/1     1            1           37m
+
+NAME                                          DESIRED   CURRENT   READY   AGE
+replicaset.apps/coolapp-6d9bdd8c96            1         1         1       37m
+replicaset.apps/coolapp-database-768954fdc4   1         1         1       37m
+```
+
+You can even inspect the pod logs:
+
+```bash
+$ kubectl logs pod/coolapp-6d9bdd8c96-ktddh -n coolapp-dev
+[2020-05-24 12:40:31 +0000] [1] [INFO] Starting gunicorn 20.0.4
+[2020-05-24 12:40:31 +0000] [1] [INFO] Listening at: http://0.0.0.0:8080 (1)
+[2020-05-24 12:40:31 +0000] [1] [INFO] Using worker: sync
+[2020-05-24 12:40:31 +0000] [9] [INFO] Booting worker with pid: 9
+
+--==>  2020-05-24 12:40:32,879 - INFO - [None] [service_app.py:34:<module>] Reading OpenAPI from file "/opt"
+
+$ kubectl logs pod/coolapp-database-768954fdc4-vxh4q -n coolapp-dev
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2020-05-24 12:41:01.091 UTC [1] LOG:  starting PostgreSQL 12.3 (Debian 12.3-1.pgdg100+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 8.3.0-6) 8.3.0, 64-bit
+2020-05-24 12:41:01.092 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2020-05-24 12:41:01.092 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2020-05-24 12:41:01.093 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+2020-05-24 12:41:01.104 UTC [25] LOG:  database system was shut down at 2020-05-24 10:03:34 UTC
+2020-05-24 12:41:01.108 UTC [1] LOG:  database system is ready to accept connections
+```
+
+Log onto the database and check if everything is working:
+
+```bash
+$ minikube service coolapp-database --url -n coolapp-dev
+http://172.17.0.4:30173
+
+$ psql -h 172.17.0.4 -p 30173 -U postgres coolapp
+Password for user postgres:
+psql (10.12 (Ubuntu 10.12-0ubuntu0.18.04.1), server 12.3 (Debian 12.3-1.pgdg100+1))
+WARNING: psql major version 10, server major version 12.
+         Some psql features might not work.
+Type "help" for help.
+
+coolapp=# \d
+                  List of relations
+ Schema |         Name          |   Type   |  Owner
+--------+-----------------------+----------+----------
+ public | notes                 | table    | postgres
+ public | notes_nid_seq         | sequence | postgres
+ public | user_profiles         | table    | postgres
+ public | user_profiles_uid_seq | sequence | postgres
+(4 rows)
+
+coolapp=# select * from user_profiles;
+ uid | user_alias | user_email_address | account_status
+-----+------------+--------------------+----------------
+   1 | User-1     | user1@example.tld  |              1
+(1 row)
+
+coolapp=# \q
+```
+
+Test the application:
+
+```bash
+$ minikube service coolapp-app --url -n coolapp-dev
+http://172.17.0.4:31334
+
+$ curl -X GET "http://172.17.0.4:31334/v1/user-profiles/search?email_address=user1%40example.tld"
+{
+  "AccountStatus": 1,
+  "UserAlias": "User-1",
+  "UserEmailAddress": "user1@example.tld",
+  "UserId": 1,
+  "UserProfileLink": "/user-profiles/1"
+}
+```
+
 # 4. Scenario Discussion
 
-TODO
+We have successfully completed the implementation of Argo into our cluster as part of the `CD` portion of `CI/CD`. 
 
-In each scenario we will map our progress against the Cloud-Native Trail Map and against the Cloud-Native Principles.
+__Note__: More specifically, we have implemented the pipeline into the DEVELOPMENT environment.
+
+We have set-up our projects in a `GitOps` way of work, where all changes to our configuration has to be committed and pushed to Git. You can further enhance the governance by enforcing Pull Requests with certain conditions which will be especially useful once you implement the pipeline into your production clusters.
+
+There is still a fair amount of manual intervention, but things are progressing well to a fully automated state. The final implementation (full maturity) will probably still include one or more manual gates, but those will be more approval gates, for example Pull Requests required before applying configuration into production.
 
 ## 4.1 Trail-Map Progress
 
 | Category                               | Technologies & Patterns Used | Progress and other notes |
 |----------------------------------------|------------------------------|--------------------------|
-| Containers (Docker)                    | n/a                          | not started yet          |
-| CI/CD                                  | n/a                          | not started yet          |
-| Orchestration & Application Definition | n/a                          | not started yet          |
+| Containers (Docker)                    | Docker                       | Current application and database have been containerized |
+| CI/CD                                  | Jenkins & Argo               | Pipelines into the development/testing environment is complete |
+| Orchestration & Application Definition | Minikube, `kubectl`          | We have created a Kubernetes cluster in a lab environment using Minikube. All infrastructure and applications were manually deployed using the `kubectl` command. |
 | Observability and Analysis             | n/a                          | not started yet          |
 | Service Proxy, Discovery & Mesh        | n/a                          | not started yet          |
 | Networking, Policy & Security          | n/a                          | not started yet          |
@@ -200,21 +297,21 @@ In each scenario we will map our progress against the Cloud-Native Trail Map and
 
 | Factor                        | Progress and Discussion |
 |-------------------------------|-------------------------|
-| Code Base                     | No progress yet         |
-| Dependencies                  | No progress yet         |
-| Configurations                | No progress yet         |
-| Backing Services              | No progress yet         |
-| Build, Release, Run           | No progress yet         |
-| Processes                     | No progress yet         |
-| Port Binding                  | No progress yet         |
-| Concurrency                   | No progress yet         |
-| Disposability                 | No progress yet         |
-| Dev/Prod Parity               | No progress yet         |
-| Logging                       | No progress yet         |
+| Code Base                     | Source code is tracked in Git. Each version will have it's own branch. Each version can be independently built and deployed. |
+| Dependencies                  | As part of the containerization effort, all dependencies are defined in the base and main application Docker files. There is still potential for finding a more lightweight base image to start with. The approach takes was to use the base Docker configuration to install all required software and dependencies. This image is typically build once as it will take the most time to build. The application Docker image is essentially just an installation of the latest Python application package and the build is relatively quick and is perfectly geared to be done many times. |
+| Configurations                | Configuration is now done entirely through environment variable defined in the Docker configuration files. Configuration parameters can be set when launching the application. The same principle have been applied to the `CI` pipeline. |
+| Backing Services              | The database server has also been containerized. The application is simple enough to not rely too much on database versions and therefore almost any version of PostgreSQL can be used. Changing from PostgreSQL to something else is relatively easy as long as that something else is supported by [SQLAlchemy](https://www.sqlalchemy.org) and only minor code changes will then be required. If this will happen often (which it shouldn't), more configuration options and a more dynamic dependency system can be considered. |
+| Build, Release, Run           | `CI/CD` have now been implemented, using `Jenkins` and `Argo` respectively. Work remains to refine the configurations up to production grade. Only the development/testing pipeline have been implemented on `Argo`. |
+| Processes                     | No active effort have been made to ensure the application is truly stateless. Future testing will prove this and the application will be adjusted accordingly. At the moment the application should be able to run with multiple instances. |
+| Port Binding                  | Port binding is now managed in the Kubernetes configurations. We have split configuration files into `Persisted Volumes`, `Deployments` and `Services` - each in their own file. The port binding portion is defined in both the `Deployments` and `Services` files. |
+| Concurrency                   | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Disposability                 | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Dev/Prod Parity               | We have started the introduction of `Namespaces` which will help us separate development and production environments. For the moment we are still deploying everything in our lab environment running `Minikube`. |
+| Logging                       | Logs are now logged to a file as well as `STDOUT`, and can be accessed via the Kubernetes API. No log events are published yet and more work remain. |
 | Admin Processes               | No progress yet         |
-| API First                     | No progress yet         |
+| API First                     | Through the use of [connexion](https://github.com/zalando/connexion) the application have been implemented with an API first principle from the start. This is considered DONE. |
 | Telemetry                     | No progress yet         |
-| Authentication/ Authorization | No progress yet         |
+| Authentication/ Authorization | No progress yet. The application currently completely trusts the Application Server and relies on external configuration to prevent other unauthorized services connecting to it. |
 
 # 5. References
 
