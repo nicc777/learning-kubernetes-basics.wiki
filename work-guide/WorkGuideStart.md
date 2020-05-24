@@ -206,15 +206,15 @@ Once you have done that, open the `scenario` [README](scenario/README.md) in ano
 
 The following table links all the various branches together.
 
-| Scenario Branch | Related Experimentation Branches |
-|-----------------|----------------------------------|
-| [scenario-100001](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-100001/scenario) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src) |
-| [scenario-200001](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-200001/scenario) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src)<br />[jenkins-upto-scenario-200050](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-upto-scenario-200050) |
-| [scenario-200050](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-200050/scenario) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src)<br />[jenkins-upto-scenario-200050](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-upto-scenario-200050) |
-| [scenario-200100](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-200100) | [appsrc-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src)<br />[jenkins-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.2) |
-| [scenario-300001](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-300001) | [`kube-ops`](https://github.com/nicc777/learning-kubernetes-basics/tree/kube-ops) |
-| [scenario-200150](https://github.com/nicc777/learning-kubernetes-basics/tree/scenario-200150) | [appsrc-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src) <br /> [jenkins-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.3) |
-| [scenario-200200](#) ||
+| Scenario                  | Related Experimentation Branches |
+|---------------------------|----------------------------------|
+| [100001](scenario-100001) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src) |
+| [200001](scenario-200001) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src)<br />[jenkins-upto-scenario-200050](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-upto-scenario-200050) |
+| [200050](scenario-200050) | [appsrc-0.0.1](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.1/app-src)<br />[jenkins-upto-scenario-200050](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-upto-scenario-200050) |
+| [200100](scenario-200100) | [appsrc-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src)<br />[jenkins-0.0.2](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.2) |
+| [300001](scenario-300001) | [`kube-ops`](https://github.com/nicc777/learning-kubernetes-basics/tree/kube-ops) |
+| [200150](scenario-200150) | [appsrc-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/appsrc-0.0.2/app-src) <br /> [jenkins-0.0.3](https://github.com/nicc777/learning-kubernetes-basics/tree/jenkins-0.0.3) |
+| [200200](#) ||
 
 ## 5.2. General Branch Quick Reference, Excluding Scenario Branches
 
