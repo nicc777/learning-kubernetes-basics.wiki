@@ -2,6 +2,9 @@
 - [1. Objectives of the Scenario](#1-objectives-of-the-scenario)
 - [2. Technology & Patterns](#2-technology--patterns)
 - [3. Step-by-Step Demo Walk Through](#3-step-by-step-demo-walk-through)
+  - [3.1. Jake](#31-jake)
+  - [3.2. Sonarqube](#32-sonarqube)
+  - [3.3. Anchore](#33-anchore)
 - [4. Scenario Discussion](#4-scenario-discussion)
   - [4.1 Trail-Map Progress](#41-trail-map-progress)
   - [4.2 Cloud-Native Principles Progress](#42-cloud-native-principles-progress)
@@ -27,7 +30,7 @@ Below is a very simplified image from which we will identify in which steps we w
 |----|----------------|-------|-----------------------|
 | 1  | Use this opportunity to review lessons from production to refine policies, rules etc. within the various tools. Feedback comes mainly from points 7 and 8. | None Yet (coming soon) | For the purpose of the initial implementation we will use the defaults from te various tools and not take much further actions in terms of this step. |
 | 2  | Install static code analysis tools in your IDE for instant analysis and feedback. | Dependant on your IDE of choice, the languages you use etc. In our example I will be using `Jake`. | No applicable for this series, as it is dependant on your environment. I do, however, encourage you to use static code analysis tools as far as possible. |
-| 3  | Within the `CI` leg, use tools to scan code and containers. | `Sonarqube` and `Anchore` | The primary focus of this scenario, wehere we will implement the two Ope Source products in our `CI` pipeline. |
+| 3  | Within the `CI` leg, use tools to scan code and containers. | `Sonarqube` and `Anchore` | The primary focus of this scenario, where we will implement the two Ope Source products in our `CI` pipeline. |
 | 4  | Assuming the `CD` have done an automated deployment, you can use this phase for penetration testing and vulnerability scanning, assuming you are applying the Cloud-Native principle of `Dev/Prod Parity` which should ensure your testing environment very closely resembles your production environment. | Upto your penetration testing team. Probably [Kali Linux](https://www.kali.org/) | Not applicable for this series |
 | 5  | Ensure sufficient gates are in place to ensure all security testing passed before releasing into production. | Not a tool per se but more the concept of `GitOps` configured with sufficient rules to satisfy your particular needs in terms of compliance and governance. | Not applicable for this series |
 | 6  | Ensure the `CD` pipeline into production can only be triggered from an approved Pull Request (see previous step). This is mainly a `CD` configuration concern. | `Argo` | Not applicable yet (for future implementation) |
@@ -38,6 +41,136 @@ Below is a very simplified image from which we will identify in which steps we w
 | 11 | See point 7 and 8 | n/a | n/a |
 
 # 3. Step-by-Step Demo Walk Through
+
+## 3.1. Jake
+
+In this example I installed `Jake` on the `Server` for my user:
+
+```bash
+$ pip3 install jake
+```
+
+__Note__: You may need to add `~/.local/bin/` to your `PATH`.
+
+Ensure you are in the `appsrc-0.0.3` branch activate the Python virtual environment:
+
+```bash
+$ git checkout appsrc-0.0.3
+$ . venv/bin/activate
+(venv) $ cd app-src/
+```
+
+Run the report and review:
+
+```bash
+(venv) $ jake ddt > /tmp/report.txt
+```
+
+Resolve issues as you see fit. This is usually in consultation wit your security experts working with your team. In some cases, if you cannot resolve an issue, it may be necessary for the security team to consider additional controls (for example more WAF rules) to identify and block potential exploits. These processes will be different for each organization.
+
+## 3.2. Sonarqube
+
+This will be a very quick crash-intro into Sonarqube. I am not building it into my pipeline yet - just a quick test to ensure everything is working. You may need to do a number of alternative configurations based on your environment and your preferences.
+
+I followed the [official guide for installing the server](https://docs.sonarqube.org/latest/setup/install-server/). My strategy for now was to keep it out of the Kubernetes cluster and just run a normal Docker container on the `Server` where the source code lives.
+
+Steps:
+
+```bash
+$ docker volume create --name sonarqube_data
+$ docker volume create --name sonarqube_extensions
+$ docker volume create --name sonarqube_logs
+$ docker volume ls | grep sonar
+local               sonarqube_data
+local               sonarqube_extensions
+local               sonarqube_logs
+$ docker run --rm -p 9000:9000 -v sonarqube_extensions:/opt/sonarqube/extensions sonarqube:latest
+   .
+   .
+   .
+2020.05.25 07:57:40 INFO  ce[][o.s.ce.app.CeServer] Compute Engine is operational
+2020.05.25 07:57:41 INFO  app[][o.s.a.SchedulerImpl] Process[ce] is up
+2020.05.25 07:57:41 INFO  app[][o.s.a.SchedulerImpl] SonarQube is up
+```
+
+Wait until the server starts complete, and then exit with `CTRL+C`.
+
+You can now add whatever plugin you may need.
+
+Startup the server again:
+
+```bash
+$ docker run -d --name sonarqube -p 0.0.0.0:9000:9000 -v sonarqube_data:/opt/sonarqube/data -v sonarqube_extensions:/opt/sonarqube/extensions -v sonarqube_logs:/opt/sonarqube/logs sonarqube:latest
+```
+
+Wait a minute or two for the server to start up (you can tail the logs and wait for the message `SonarQube is up`). Then open your browser and navigate to [http://yourserverip:9000/](http://yourserverip:9000/)
+
+Login with the default admin credentials:
+
+* Username: `admin`
+* Password: `admin`
+
+Create a new project and download the scanning client as per instructions from the web (below is my example). I downloaded on the `Server`:
+
+```bash
+$ cd ~/Downloads
+$ mkdir sonarqube_client
+$ cd sonarqube_client
+$ wget -t 0 -c https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.3.0.2102-linux.zip
+$ unzip sonar-scanner-cli-4.3.0.2102-linux.zip
+$ mv sonar-scanner-4.3.0.2102-linux ~/opt
+```
+
+Add the `bin` folder to your path:
+
+```bash
+$ export PATH=$PATH:~/opt/sonar-scanner-4.3.0.2102-linux/bin
+$ cd ~/git/learning-kubernetes-basics/app-src/
+```
+
+Just before we run the scan, its a good idea to just do another unit test and coverage report, compatible with the Sonarqube reporting engine. At this stage I still assume you are on the `Server` in the `app-src/` directory:
+
+```bash
+$ coverage run --source cool_app/ -m unittest
+$ coverage xml --omit=test*  -o /tmp/report.xml
+```
+
+Finally, run the scan based on the command you copied from the Sonarqube web interface:
+
+```bash
+$ sonar-scanner \
+  -Dsonar.projectKey=coolapp-test1 \
+  -Dsonar.sources=. \
+  -Dsonar.host.url=http://192.168.0.160:9000 \
+  -Dsonar.login=xxxxxxxxxxxxxxxxxxxx
+```
+
+The results from the scan can be seen below. The security findings is ok, as we are not using the random numbers for anything sensitive - in fact, we are not using it at all yet. So for now, the results are ok.
+
+_First Test Run_:
+
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-01.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-01.png" alt="Sonarqube Screenshot" width="350" height="219"></a></center>
+
+_Identifying an Issue_:
+
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-02.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-02.png" alt="Sonarqube Screenshot" width="350" height="235"></a></center>
+
+_Accepting an Issue_:
+
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-03.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-03.png" alt="Sonarqube Screenshot" width="350" height="231"></a></center>
+
+
+In terms of the code smells etc. you can review and adjust based on your team's agreed standards and principles.
+
+For certain issues you can now start to raise issues on your backlog, for example like this one:
+
+_Dealing with Code Smells and Other Issues_:
+
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-04.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/sonarqube-04.png" alt="Sonarqube Screenshot" width="350" height="190"></a></center>
+
+At this stage I'm not going to work too much on the code as I want to keep some issues open for the remainder of the exercise, especially once we integrate into a automated pipeline.
+
+## 3.3. Anchore
 
 TODO
 
