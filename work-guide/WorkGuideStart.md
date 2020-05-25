@@ -32,9 +32,9 @@ The trail map I will use is included below and was copied from the [Cloud-Native
 
 ## 1.1 Trail Map
 
-([click on the map for a larger version]([artwork/cncf_trailmap_latest.png](https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png)))
+([click on the map for a larger version](https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png))
 
-<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png" alt="Trail Map" height="350" width="406"></a></center>
+<center><a href="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png"><img src="https://raw.githubusercontent.com/nicc777/learning-kubernetes-basics/master/wiki-images/cncf_trailmap_latest.png" alt="Trail Map" width="406" height="350"></a></center>
 
 ## 1.2 Architecture and Scope of Work
 
