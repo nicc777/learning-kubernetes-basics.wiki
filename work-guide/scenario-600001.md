@@ -270,13 +270,74 @@ vulnerabilities        ubuntu:19.10           pending                           
 vulnerabilities        ubuntu:20.04           pending                           None
 ```
 
-TODO: Run a scan...
+__Note__: In my case it took just over an hour for the process to complete.
+
+Running a scan on our two images:
+
+```bash
+$ docker-compose exec api anchore-cli image add 192.168.0.160:5000/cool-app-base:15
+Image Digest: sha256:c210e613404161c01afaddc59f760635fb3c158490416ff468ffd55a03201c82
+Parent Digest: sha256:c210e613404161c01afaddc59f760635fb3c158490416ff468ffd55a03201c82
+Analysis Status: not_analyzed
+Image Type: docker
+Analyzed At: None
+Image ID: 615a9beae619997f10c1d7edb3c6dfa506fd48886df9c13e7db8544e57c50307
+Dockerfile Mode: None
+Distro: None
+Distro Version: None
+Size: None
+Architecture: None
+Layer Count: None
+
+Full Tag: 192.168.0.160:5000/cool-app-base:15
+Tag Detected At: 2020-05-26T08:52:27Z
+
+$ docker-compose exec api anchore-cli image add 192.168.0.160:5000/cool-app:12
+Image Digest: sha256:c6b73127c3b89c6acea47f954e524e56b9ef3a573be0a3a2b84e622987dd6ef7
+Parent Digest: sha256:c6b73127c3b89c6acea47f954e524e56b9ef3a573be0a3a2b84e622987dd6ef7
+Analysis Status: not_analyzed
+Image Type: docker
+Analyzed At: None
+Image ID: 92279ac115238eebe0b9574fe4a2738d5c1c1f15269d0d4e55b40d4f46e88d56
+Dockerfile Mode: None
+Distro: None
+Distro Version: None
+Size: None
+Architecture: None
+Layer Count: None
+
+Full Tag: 192.168.0.160:5000/cool-app:12
+Tag Detected At: 2020-05-26T08:53:29Z
+```
+
+And now we wait for the scan to complete, for example:
+
+```bash
+$ docker-compose exec api anchore-cli image wait 192.168.0.160:5000/cool-app:12
+Status: analyzing
+Waiting 5.0 seconds for next retry.
+Status: analyzing
+Waiting 5.0 seconds for next retry.
+   .
+   .
+   .
+```
+
+Once it's complete, we can inspect the result:
+
+```bash
+$ docker-compose exec api anchore-cli image vuln 192.168.0.160:5000/cool-app:12 all
+Vulnerability ID        Package                                                 Severity          Fix                    CVE Refs        Vulnerability URL                                                     Type        Feed Group          Package Path
+CVE-2009-5155           libc-bin-2.27-3ubuntu1                                  Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
+CVE-2009-5155           libc-dev-bin-2.27-3ubuntu1                              Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
+CVE-2009-5155           libc6-2.27-3ubuntu1                                     Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
+```
+
+You will have to make an educated guess as to any interventions you may need to take. 
 
 # 4. Scenario Discussion
 
-TODO
-
-In each scenario we will map our progress against the Cloud-Native Trail Map and against the Cloud-Native Principles.
+In this scenario we looked at three technologies we can introduce in our pipelines to ensure we enforce security from the onset. This scenario did not build the solutions into the actual pipeline, but it was more an exploratory exercise. In the next scenario I will start to enforce some of the checks in the pipeline.
 
 ## 4.1 Trail-Map Progress
 
@@ -287,7 +348,7 @@ In each scenario we will map our progress against the Cloud-Native Trail Map and
 | Orchestration & Application Definition | Minikube, `kubectl`          | We have created a Kubernetes cluster in a lab environment using Minikube. All infrastructure and applications were manually deployed using the `kubectl` command. |
 | Observability and Analysis             | n/a                          | not started yet          |
 | Service Proxy, Discovery & Mesh        | n/a                          | not started yet          |
-| Networking, Policy & Security          | Securing the `CI` pipeline. Tooling: `Jake`, `Sonarqube` and `anchore` | The first real security interventions have started. Still a lot to do. |
+| Networking, Policy & Security          | Securing the `CI` pipeline. Tooling: `Jake`, `Sonarqube` and `anchore` | The first real security interventions have started. Still a lot to do. The tooling still need to be integrated into the pipeline. |
 | Distributed Database & Storage         | n/a                          | not started yet          |
 | Streaming & Messaging                  | n/a                          | not started yet          |
 | Container Registry & Runtime           | n/a                          | not started yet          |
