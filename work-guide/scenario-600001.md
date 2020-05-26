@@ -191,12 +191,12 @@ In each scenario we will map our progress against the Cloud-Native Trail Map and
 
 | Category                               | Technologies & Patterns Used | Progress and other notes |
 |----------------------------------------|------------------------------|--------------------------|
-| Containers (Docker)                    | n/a                          | not started yet          |
-| CI/CD                                  | n/a                          | not started yet          |
-| Orchestration & Application Definition | n/a                          | not started yet          |
+| Containers (Docker)                    | Docker                       | Current application and database have been containerized |
+| CI/CD                                  | Jenkins & Argo               | Pipelines into the development/testing environment is complete |
+| Orchestration & Application Definition | Minikube, `kubectl`          | We have created a Kubernetes cluster in a lab environment using Minikube. All infrastructure and applications were manually deployed using the `kubectl` command. |
 | Observability and Analysis             | n/a                          | not started yet          |
 | Service Proxy, Discovery & Mesh        | n/a                          | not started yet          |
-| Networking, Policy & Security          | n/a                          | not started yet          |
+| Networking, Policy & Security          | Securing the `CI` pipeline. Tooling: `Jake`, `Sonarqube` and `anchore` | The first real security interventions have started. Still a lot to do. |
 | Distributed Database & Storage         | n/a                          | not started yet          |
 | Streaming & Messaging                  | n/a                          | not started yet          |
 | Container Registry & Runtime           | n/a                          | not started yet          |
@@ -206,21 +206,21 @@ In each scenario we will map our progress against the Cloud-Native Trail Map and
 
 | Factor                        | Progress and Discussion |
 |-------------------------------|-------------------------|
-| Code Base                     | No progress yet         |
-| Dependencies                  | No progress yet         |
-| Configurations                | No progress yet         |
-| Backing Services              | No progress yet         |
-| Build, Release, Run           | No progress yet         |
-| Processes                     | No progress yet         |
-| Port Binding                  | No progress yet         |
-| Concurrency                   | No progress yet         |
-| Disposability                 | No progress yet         |
-| Dev/Prod Parity               | No progress yet         |
-| Logging                       | No progress yet         |
+| Code Base                     | Source code is tracked in Git. Each version will have it's own branch. Each version can be independently built and deployed. |
+| Dependencies                  | As part of the containerization effort, all dependencies are defined in the base and main application Docker files. There is still potential for finding a more lightweight base image to start with. The approach takes was to use the base Docker configuration to install all required software and dependencies. This image is typically build once as it will take the most time to build. The application Docker image is essentially just an installation of the latest Python application package and the build is relatively quick and is perfectly geared to be done many times. |
+| Configurations                | Configuration is now done entirely through environment variable defined in the Docker configuration files. Configuration parameters can be set when launching the application. The same principle have been applied to the `CI` pipeline. |
+| Backing Services              | The database server has also been containerized. The application is simple enough to not rely too much on database versions and therefore almost any version of PostgreSQL can be used. Changing from PostgreSQL to something else is relatively easy as long as that something else is supported by [SQLAlchemy](https://www.sqlalchemy.org) and only minor code changes will then be required. If this will happen often (which it shouldn't), more configuration options and a more dynamic dependency system can be considered. |
+| Build, Release, Run           | `CI/CD` have now been implemented, using `Jenkins` and `Argo` respectively. Work remains to refine the configurations up to production grade. Only the development/testing pipeline have been implemented on `Argo`. |
+| Processes                     | No active effort have been made to ensure the application is truly stateless. Future testing will prove this and the application will be adjusted accordingly. At the moment the application should be able to run with multiple instances. |
+| Port Binding                  | Port binding is now managed in the Kubernetes configurations. We have split configuration files into `Persisted Volumes`, `Deployments` and `Services` - each in their own file. The port binding portion is defined in both the `Deployments` and `Services` files. |
+| Concurrency                   | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Disposability                 | Untested but assumed to not be a problem. Will revisit during more testing in future scenarios. |
+| Dev/Prod Parity               | We have started the introduction of `Namespaces` which will help us separate development and production environments. For the moment we are still deploying everything in our lab environment running `Minikube`. |
+| Logging                       | Logs are now logged to a file as well as `STDOUT`, and can be accessed via the Kubernetes API. No log events are published yet and more work remain. |
 | Admin Processes               | No progress yet         |
-| API First                     | No progress yet         |
+| API First                     | Through the use of [connexion](https://github.com/zalando/connexion) the application have been implemented with an API first principle from the start. This is considered DONE. |
 | Telemetry                     | No progress yet         |
-| Authentication/ Authorization | No progress yet         |
+| Authentication/ Authorization | No progress yet. The application currently completely trusts the Application Server and relies on external configuration to prevent other unauthorized services connecting to it. |
 
 # 5. References
 
