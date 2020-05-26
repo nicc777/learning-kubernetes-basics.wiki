@@ -18,7 +18,7 @@
 
 This is a project that I started to learn about Modern IT Architectures, DevSecOps, Microservices, Cloud-Native, Kubernetes and other "buzz" words in technology. 
 
-The learning experience will be organized in `scenarios`, each with it's own branch. Within each `scenario` branch, will be a `scenario/` directory containing theoretical material around the specific scenario.
+The learning experience will be organized in `scenarios`. Each `scenario` will have a dedicated scenario page accessible from the Wiki.
 
 All `scenarios` follow a story line: There is this `Cool App`, which happens to be an existing [Python](https://www.python.org/) [Flask](https://flask.palletsprojects.com/en/1.1.x/) App.
 
@@ -189,19 +189,12 @@ In the table below is a brief explanation of the proposed sequence in which you 
 | Orchestration & Application Definition | Manually deploy our application in a Kubernetes Cluster (Minikube) | In this scenario we see our app running for the first time in Kubernetes. It also lays the ground work for the `CD` exercises to follow to complete our `CI/CD` pipeline. | [300001](scenario-300001) | Ready |
 | CI/CD                                  | Application Refactoring | We need to introduce the `Circuit Breaker` pattern to cater for scenarios where the application may start before the database, and also to more gracefully handle situations where the database is not available (for maintenance, for example). | [200150](scenario-200150) | Ready |
 | CI/CD                                  | Explore [Argo](https://argoproj.github.io/argo-cd/) for the `CD` portion of the pipeline | Initial iteration of `Argo` to explore the set-up and configuration required to push our application to the Kubernetes cluster as part of a `CI/CD` pipeline | [200200](scenario-200200) | Ready |
-| Networking, Policy & Security          | Security in the `CI/CD` pipeline | Start to explore solutions for container and source code scanning in the `CI` portion of the pipeline. | [600001](#) | In-Progress, Not-Ready |
+| Networking, Policy & Security          | Security in the `CI/CD` pipeline | Start to explore solutions for container and source code scanning in the `CI` portion of the pipeline. | [600001](scenario-600001) | Ready |
+| Networking, Policy & Security          | Security in the `CI/CD` pipeline | Add the security tooling into our pipeline. | [600050](scenario-600050) | Not Started, Not-Ready |
 
 __Note__: The table will be updated as I get time to document my learnings.
 
-__Note__: In order to cater for new scenarios that I may want to put in-between existing scenarios, I will leave a gap of about 50 between the initial scenarios. Also, each focus area will have it's own starting digit, starting with 0. Therefore, scenario 1 of Containers will be named branch `scenario-100001` and scenario 2 will be `scenario-100050`. For streaming and messaging, which is the 8th category, the first scenario will be `scenario-800001` and the second `scenario-800050` and so on. 
-
-You can start now with the first scenario by issuing the following command in `$TUTORIAL_HOME`:
-
-```bash
-(venv) $ git checkout scenario-100001
-```
-
-Once you have done that, open the `scenario` [README](scenario/README.md) in another browser tab. You can also use the Visual Studio Code extension called `Markdown All in One` to open a preview in a tab.
+__Note__: I have updated the Wiki to now host all the documentation pieces for each scenario. You now only have to checkout perhaps some of the other branches as mentioned in the actual scenario documentation.
 
 ## 5.1. Branch Reference Table
 
