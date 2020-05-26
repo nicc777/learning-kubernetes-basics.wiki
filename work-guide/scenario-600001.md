@@ -172,7 +172,14 @@ At this stage I'm not going to work too much on the code as I want to keep some 
 
 ## 3.3. Anchore
 
-TODO
+For the purpose of this section, I followed the [`helm` instructions as per the documentation](https://docs.anchore.com/current/docs/engine/engine_installation/helm/). These are pretty straight forward, so I'm only showing the bit where I installed the application in it's own namespace. All commands are issued on the `Server`:
+
+```bash
+$ kubectl create namespace devsecops
+$ helm install anchore-demo stable/anchore-engine -n devsecops
+```
+
+FIXME: Still having issues with the official instructions. At the moment the process fails with: `Error: unable to build kubernetes objects from release manifest: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
 
 # 4. Scenario Discussion
 
