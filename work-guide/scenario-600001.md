@@ -331,7 +331,18 @@ Vulnerability ID        Package                                                 
 CVE-2009-5155           libc-bin-2.27-3ubuntu1                                  Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
 CVE-2009-5155           libc-dev-bin-2.27-3ubuntu1                              Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
 CVE-2009-5155           libc6-2.27-3ubuntu1                                     Low               None                                   http://people.ubuntu.com/~ubuntu-security/cve/CVE-2009-5155           dpkg        ubuntu:18.04        pkgdb
+   .
+   .
+   .
+$ docker-compose exec api anchore-cli evaluate check 192.168.0.160:5000/cool-app:12
+Image Digest: sha256:c6b73127c3b89c6acea47f954e524e56b9ef3a573be0a3a2b84e622987dd6ef7
+Full Tag: 192.168.0.160:5000/cool-app:12
+Status: pass
+Last Eval: 2020-05-26T09:33:24Z
+Policy ID: 2c53a13c-1765-11e8-82ef-23527761d060
 ```
+
+__Note__: Take note of the final `Status` line.
 
 You will have to make an educated guess as to any interventions you may need to take. 
 
