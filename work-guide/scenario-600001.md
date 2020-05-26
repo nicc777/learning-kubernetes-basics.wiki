@@ -172,14 +172,105 @@ At this stage I'm not going to work too much on the code as I want to keep some 
 
 ## 3.3. Anchore
 
-For the purpose of this section, I followed the [`helm` instructions as per the documentation](https://docs.anchore.com/current/docs/engine/engine_installation/helm/). These are pretty straight forward, so I'm only showing the bit where I installed the application in it's own namespace. All commands are issued on the `Server`:
+For the purpose of this section, I followed the [Anchore Engine Quickstart](https://docs.anchore.com/current/docs/engine/quickstart/). These are pretty straight forward. All commands are issued on the `Server`:
 
 ```bash
-$ kubectl create namespace devsecops
-$ helm install anchore-demo stable/anchore-engine -n devsecops
+$ wget https://docs.anchore.com/current/docs/engine/quickstart/docker-compose.yaml
+$ docker-compose up -d
 ```
 
-FIXME: Still having issues with the official instructions. At the moment the process fails with: `Error: unable to build kubernetes objects from release manifest: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`
+__Note__: I tried using the [`helm` instructions](https://docs.anchore.com/current/docs/engine/engine_installation/helm/), but at the time of doing this exercise I was unable to get that to work. I basically got the following error: `Error: unable to build kubernetes objects from release manifest: unable to recognize "": no matches for kind "Deployment" in version "extensions/v1beta1"`. You are welcome to try those instructions - my error may very well be to do with my setup at the time and I did not want to waste time figuring that out - at least for now.
+
+After a couple of minutes you can check that everything is up and running:
+
+```bash
+$ docker-compose ps
+         Name                        Command               State           Ports
+-----------------------------------------------------------------------------------------
+anchore_analyzer_1        /docker-entrypoint.sh anch ...   Up      8228/tcp
+anchore_api_1             /docker-entrypoint.sh anch ...   Up      0.0.0.0:8228->8228/tcp
+anchore_catalog_1         /docker-entrypoint.sh anch ...   Up      8228/tcp
+anchore_db_1              docker-entrypoint.sh postgres    Up      5432/tcp
+anchore_policy-engine_1   /docker-entrypoint.sh anch ...   Up      8228/tcp
+anchore_queue_1           /docker-entrypoint.sh anch ...   Up      8228/tcp
+
+$ docker-compose exec api anchore-cli system status
+Service apiext (anchore-quickstart, http://api:8228): up
+Service policy_engine (anchore-quickstart, http://policy-engine:8228): up
+Service simplequeue (anchore-quickstart, http://queue:8228): up
+Service analyzer (anchore-quickstart, http://analyzer:8228): up
+Service catalog (anchore-quickstart, http://catalog:8228): up
+
+Engine DB Version: 0.0.13
+Engine Code Version: 0.7.1
+```
+
+Next, you have to give it some time to download all the core vulnerability data feeds to download. I used a watch to check the progress:
+
+```bash
+$ watch -n 5 docker-compose exec api anchore-cli system feeds list
+```
+
+You will see something like this, updating every 5 seconds. You should see the `RecordCount` column update:
+
+```text
+Every 5.0s: docker-compose exec api anchore-cli system feeds list                                                                                                                                                                ng3: Tue May 26 09:52:45 2020
+
+Feed                   Group                  LastSync                          RecordCount
+github                 github:composer        pending                           None
+github                 github:gem             pending                           None
+github                 github:java            pending                           None
+github                 github:npm             pending                           None
+github                 github:nuget           pending                           None
+github                 github:python          pending                           None
+nvdv2                  nvdv2:cves             pending                           None
+vulnerabilities        alpine:3.10            2020-05-26T07:40:02.766452        1725
+vulnerabilities        alpine:3.11            2020-05-26T07:40:23.556078        1904
+vulnerabilities        alpine:3.3             2020-05-26T07:40:45.805279        457
+vulnerabilities        alpine:3.4             2020-05-26T07:40:51.695487        681
+vulnerabilities        alpine:3.5             2020-05-26T07:40:59.911796        875
+vulnerabilities        alpine:3.6             2020-05-26T07:41:10.282724        1051
+vulnerabilities        alpine:3.7             2020-05-26T07:41:22.997568        1395
+vulnerabilities        alpine:3.8             2020-05-26T07:41:39.918251        1486
+vulnerabilities        alpine:3.9             2020-05-26T07:41:58.003937        1558
+vulnerabilities        amzn:2                 2020-05-26T07:42:16.888168        351
+vulnerabilities        centos:5               2020-05-26T07:42:32.336340        1347
+vulnerabilities        centos:6               2020-05-26T07:43:06.856408        1407
+vulnerabilities        centos:7               2020-05-26T07:43:46.212746        1070
+vulnerabilities        centos:8               2020-05-26T07:44:30.166426        281
+vulnerabilities        debian:10              2020-05-26T07:44:47.306459        22804
+vulnerabilities        debian:11              2020-05-26T07:48:53.480421        19949
+vulnerabilities        debian:7               pending                           None
+vulnerabilities        debian:8               pending                           None
+vulnerabilities        debian:9               pending                           None
+vulnerabilities        debian:unstable        pending                           None
+vulnerabilities        ol:5                   pending                           None
+vulnerabilities        ol:6                   pending                           None
+vulnerabilities        ol:7                   pending                           None
+vulnerabilities        ol:8                   pending                           None
+vulnerabilities        rhel:5                 pending                           None
+vulnerabilities        rhel:6                 pending                           None
+vulnerabilities        rhel:7                 pending                           None
+vulnerabilities        rhel:8                 pending                           None
+vulnerabilities        ubuntu:12.04           pending                           None
+vulnerabilities        ubuntu:12.10           pending                           None
+vulnerabilities        ubuntu:13.04           pending                           None
+vulnerabilities        ubuntu:14.04           pending                           None
+vulnerabilities        ubuntu:14.10           pending                           None
+vulnerabilities        ubuntu:15.04           pending                           None
+vulnerabilities        ubuntu:15.10           pending                           None
+vulnerabilities        ubuntu:16.04           pending                           None
+vulnerabilities        ubuntu:16.10           pending                           None
+vulnerabilities        ubuntu:17.04           pending                           None
+vulnerabilities        ubuntu:17.10           pending                           None
+vulnerabilities        ubuntu:18.04           pending                           None
+vulnerabilities        ubuntu:18.10           pending                           None
+vulnerabilities        ubuntu:19.04           pending                           None
+vulnerabilities        ubuntu:19.10           pending                           None
+vulnerabilities        ubuntu:20.04           pending                           None
+```
+
+TODO: Run a scan...
 
 # 4. Scenario Discussion
 
