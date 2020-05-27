@@ -2,6 +2,8 @@
 - [1. Objectives of the Scenario](#1-objectives-of-the-scenario)
 - [2. Technology & Patterns](#2-technology--patterns)
 - [3. Step-by-Step Demo Walk Through](#3-step-by-step-demo-walk-through)
+  - [3.1. Integrating Sonarqube into the Jenkins Pipeline](#31-integrating-sonarqube-into-the-jenkins-pipeline)
+  - [3.2. Integrating Anchore into the Jenkins Pipeline](#32-integrating-anchore-into-the-jenkins-pipeline)
 - [4. Scenario Discussion](#4-scenario-discussion)
   - [4.1 Trail-Map Progress](#41-trail-map-progress)
   - [4.2 Cloud-Native Principles Progress](#42-cloud-native-principles-progress)
@@ -9,13 +11,31 @@
 
 # 1. Objectives of the Scenario
 
-TODO
+In this scenario I explore ways to integrate some of the security tooling from [the previous scenario](scenario-600001) into the `CI` pipeline.
+
+The plan:
+
+| Tool        | Integration                                       |
+|-------------|---------------------------------------------------|
+| `Jake`      | I use this from my local development environment. |
+| `Sonarqube` | Integrate just before the build step              |
+| `Anchore`   | Integrate after each of the Image build steps     |
+
+I'm not going to worry about `Jake` in this scenario. I'm sure each developer can figure out how to integrate their favorite/required static code analysis tool into their IDE.
 
 # 2. Technology & Patterns
 
-TODO
+We are introducing more gates in our pipeline that need to pass. As a result, we will be in effect adding steps to our build process.
+
+This scenario is a continuation of [the previous scenario](scenario-600001), but where we will now start to introduce more complex workflow within the pipeline.
 
 # 3. Step-by-Step Demo Walk Through
+
+## 3.1. Integrating Sonarqube into the Jenkins Pipeline
+
+TODO
+
+## 3.2. Integrating Anchore into the Jenkins Pipeline
 
 TODO
 
